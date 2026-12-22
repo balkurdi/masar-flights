@@ -51,7 +51,7 @@ Object.assign(T.ar, { tRoute: 'مواعيد خط', rAirline: 'شركة الطي�
   rToday: 'اليوم', rAgo: 'قبل {a} أيام', rAgo1: 'أمس', rIn: 'بعد {a} أيام', rIn1: 'بكرا', rNone: 'لا رحلات على هذا الخط في هذا اليوم.', rDayErr: 'تعذّر جلب هذا اليوم.', rOut: 'هذا اليوم خارج المدى الذي تغطيه الخدمة.',
   rAll: 'كل الشركات', rLocal: 'الأوقات بالتوقيت المحلي لكل مطار.', rLoading: 'جاري جلب الأيام السبعة…', rCount: 'جُلب {a} من 14',
   adbKeyErr: 'مفتاح AeroDataBox غير صالح، أو الاشتراك غير مفعّل على API.market.', adbLimit: 'انتهى رصيد AeroDataBox أو تجاوزت عدد الطلبات المسموح. جرّب بعد قليل أو راجع اشتراكك.', adbNet: 'تعذّر الاتصال بـ AeroDataBox من المتصفح.',
-  rDemoNote: 'بيانات تجريبية للعرض فقط', cs: 'رمز مشترك', arrAt: 'وصول' });
+  adbSub: 'المفتاح شغّال، بس ما في اشتراك فعّال بـ AeroDataBox. افتح صفحة AeroDataBox على API.market واشترك بالخطة المجانية Basic.', rDemoNote: 'بيانات تجريبية للعرض فقط', cs: 'رمز مشترك', arrAt: 'وصول' });
 Object.assign(T.ar.st, { checkin: 'تسجيل الركاب', boarding: 'الصعود', gateclosed: 'أُغلقت البوابة', departed: 'أقلعت', delayed: 'متأخرة', approaching: 'تقترب' });
 Object.assign(T.en, { tRoute: 'Route times', rAirline: 'Airline (optional)', phRAl: 'e.g. Royal Jordanian', rFrom: 'From', rTo: 'To', phRFrom: 'Amman', phRTo: 'Rome', rShow: 'Show times',
   rHint: "Type the airline and the two cities to see the route's flights from three days ago to three days ahead, with actual times, delays and gates.", rDemo: 'Try an example',
@@ -60,7 +60,7 @@ Object.assign(T.en, { tRoute: 'Route times', rAirline: 'Airline (optional)', phR
   rToday: 'Today', rAgo: '{a} days ago', rAgo1: 'Yesterday', rIn: 'In {a} days', rIn1: 'Tomorrow', rNone: 'No flights on this route that day.', rDayErr: 'Could not load this day.', rOut: 'This day is outside what the service covers.',
   rAll: 'All airlines', rLocal: 'Times are local at each airport.', rLoading: 'Loading the seven days…', rCount: '{a} of 14 loaded',
   adbKeyErr: 'The AeroDataBox key is invalid, or the subscription is not active on API.market.', adbLimit: 'AeroDataBox units are used up or too many requests were made. Try again shortly or check your subscription.', adbNet: 'Could not reach AeroDataBox from the browser.',
-  rDemoNote: 'Demo data for display only', cs: 'codeshare', arrAt: 'Arrives' });
+  adbSub: 'The key works, but there is no active AeroDataBox subscription. Open AeroDataBox on API.market and subscribe to the free Basic plan.', rDemoNote: 'Demo data for display only', cs: 'codeshare', arrAt: 'Arrives' });
 Object.assign(T.en.st, { checkin: 'Check-in', boarding: 'Boarding', gateclosed: 'Gate closed', departed: 'Departed', delayed: 'Delayed', approaching: 'Approaching' });
 let lang = store.get('lang', 'ar');
 const t = k => T[lang][k] ?? T.ar[k] ?? k;
@@ -462,13 +462,13 @@ async function routeSearch() {
     while (queue.length && !fatal && run === routeRun) {
       const i = queue.shift();
       try { res[i] = { list: await windowDeps(from.iata, wins[i], from.tz, today) }; }
-      catch (e) { if (e.code === 'key' || e.code === 'limit') fatal = e; res[i] = { err: e }; }
+      catch (e) { if (e.code === 'key' || e.code === 'limit' || e.code === 'sub') fatal = e; res[i] = { err: e }; }
       done++; const p = $('rProg'); if (p) p.textContent = fill('rCount', done);
     }
   }
   await Promise.all([worker(), worker(), worker()]);
   if (run !== routeRun) return;
-  if (fatal) { $('rOut').innerHTML = `<p class="empty">${esc(fatal.code === 'key' ? t('adbKeyErr') : t('adbLimit'))}</p>`; return; }
+  if (fatal) { $('rOut').innerHTML = `<p class="empty">${esc(fatal.code === 'key' ? t('adbKeyErr') : fatal.code === 'sub' ? t('adbSub') : t('adbLimit'))}</p>`; return; }
   if (res.every(r => r?.err)) { $('rOut').innerHTML = `<p class="empty">${esc(PREVIEW ? t('preview') : t('adbNet'))}</p>`; return; }
   const days = [];
   for (let i = 0; i < wins.length; i += 2) {

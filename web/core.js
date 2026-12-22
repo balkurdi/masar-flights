@@ -411,7 +411,11 @@ export async function aedbxDepartures(iata, from, to, key, { timeout = 20000 } =
     if (r.status === 204) return [];
     if (r.status === 401 || r.status === 403) throw Object.assign(new Error('key'), { code: 'key' });
     if (r.status === 429) throw Object.assign(new Error('limit'), { code: 'limit' });
-    if (r.status === 400 || r.status === 404) return null; // date outside what the service covers
+    if (r.status === 400 || r.status === 404) {
+      const body = await r.text().catch(() => '');
+      if (/subscription/i.test(body)) throw Object.assign(new Error('sub'), { code: 'sub' }); // key works but AeroDataBox is not subscribed
+      return null; // date outside what the service covers
+    }
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const txt = await r.text();
     if (!txt.trim()) return [];
