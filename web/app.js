@@ -401,6 +401,7 @@ $('fOut').addEventListener('click', e => { const r = e.target.closest('tr[data-f
 
 // ---------- route times: one airline (or all) between two cities, 3 days before to 3 days after (AeroDataBox) ----------
 let rSel = { al: null, from: null, to: null }, lastRoute = null, routeRun = 0;
+let lastAdbCall = 0; const sleep = ms => new Promise(r => setTimeout(r, ms));
 const month = () => new Date().toISOString().slice(0, 7);
 function addUsed(n) { const u = store.get('adbUsed', { m: month(), n: 0 }); if (u.m !== month()) { u.m = month(); u.n = 0; } u.n += n; store.set('adbUsed', u); renderUsed(); }
 function renderUsed() { const u = store.get('adbUsed', null); const el = $('adbUsed'); if (el) el.textContent = u && u.m === month() && u.n ? fill('adbUsed', u.n) : ''; }
@@ -417,7 +418,14 @@ async function windowDeps(iata, w, tz, today) {
   const k = `adb.${iata}.${w.from}`;
   const c = store.get(k, null);
   if (c && Date.now() < c.exp) return c.list;
-  const list = await aedbxDepartures(iata, w.from, w.to, S.adb);
+  // The free plan allows about one request a second: wait between calls, and wait longer and try again when told to slow down.
+  let list;
+  for (let tryN = 0; ; tryN++) {
+    const gap = Date.now() - lastAdbCall; if (gap < 1200) await sleep(1200 - gap);
+    lastAdbCall = Date.now();
+    try { list = await aedbxDepartures(iata, w.from, w.to, S.adb); break; }
+    catch (e) { if (e.code !== 'limit' || tryN >= 3) throw e; await sleep(2000 * 2 ** tryN); }
+  }
   addUsed(2);
   if (list) {
     const exp = Date.now() + (w.day < today ? 24 * 3600e3 : 15 * 60e3);
@@ -466,7 +474,7 @@ async function routeSearch() {
       done++; const p = $('rProg'); if (p) p.textContent = fill('rCount', done);
     }
   }
-  await Promise.all([worker(), worker(), worker()]);
+  await worker();
   if (run !== routeRun) return;
   if (fatal) { $('rOut').innerHTML = `<p class="empty">${esc(fatal.code === 'key' ? t('adbKeyErr') : fatal.code === 'sub' ? t('adbSub') : t('adbLimit'))}</p>`; return; }
   if (res.every(r => r?.err)) { $('rOut').innerHTML = `<p class="empty">${esc(PREVIEW ? t('preview') : t('adbNet'))}</p>`; return; }
