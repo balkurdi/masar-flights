@@ -43,7 +43,13 @@ export async function makeFlatMap(el, planeSvg) {
       }
       return api;
     },
-    pointOfView(v, ms) { if (v?.lat != null) map.flyTo([v.lat, v.lng], zoomFor(v.altitude), { duration: ms ? ms / 1000 : 0 }); return api; },
+    pointOfView(v, ms) {
+      // With a route on the map, show all of it; otherwise go to the spot asked for.
+      const lines = layers.paths.getLayers();
+      if (lines.length && (v?.altitude ?? 2) >= 0.9) { map.flyToBounds(L.featureGroup(lines).getBounds(), { padding: [30, 30], duration: ms ? ms / 1000 : 0, maxZoom: 7 }); return api; }
+      if (v?.lat != null) map.flyTo([v.lat, v.lng], zoomFor(v.altitude), { duration: ms ? ms / 1000 : 0 });
+      return api;
+    },
     controls() { return {}; },
     width() { map.invalidateSize(); return api; },
     height() { map.invalidateSize(); return api; }
