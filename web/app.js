@@ -584,6 +584,22 @@ $('aq').addEventListener('input', () => { clearTimeout(sugT); sugT = setTimeout(
 }, 120); });
 document.addEventListener('click', e => { if (!e.target.closest('.sugg,#q,#aq,#rAl,#rFrom,#rTo')) hideSug(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') hideSug(); });
+// Arrow keys move through the suggestions under a field, Enter picks the highlighted one.
+const SUG_OF = { q: 'qSug', aq: 'aSug', rAl: 'rAlSug', rFrom: 'rFromSug', rTo: 'rToSug' };
+for (const [inp, box] of Object.entries(SUG_OF)) $(inp).addEventListener('keydown', e => {
+  const el = $(box); if (el.hidden || !el._items?.length) return;
+  const btns = [...el.querySelectorAll('[data-i]')];
+  let i = btns.findIndex(b => b.classList.contains('act'));
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    i = e.key === 'ArrowDown' ? (i + 1) % btns.length : (i <= 0 ? btns.length - 1 : i - 1);
+    btns.forEach((b, j) => { b.classList.toggle('act', j === i); b.setAttribute('aria-selected', j === i); });
+    btns[i].scrollIntoView({ block: 'nearest' });
+  } else if (e.key === 'Enter' && i >= 0) {
+    e.preventDefault(); e.stopPropagation();
+    const it = el._items[+btns[i].dataset.i]; hideSug(); it.go();
+  }
+});
 
 // ---------- recent ----------
 function addRecent(id) { store.set('recent', [id, ...store.get('recent', []).filter(x => x !== id)].slice(0, 6)); renderRecent(); }
