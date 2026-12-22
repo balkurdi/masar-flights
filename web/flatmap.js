@@ -12,9 +12,10 @@ export async function makeFlatMap(el, planeSvg) {
   const L = window.L;
   el.innerHTML = '';
   const map = L.map(el, { worldCopyJump: true, zoomControl: true, attributionControl: true, minZoom: 2 }).setView([31.7, 35.99], 4);
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-    subdomains: 'abcd', maxZoom: 12,
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
+  // OpenStreetMap tiles, darkened with CSS to match the app.
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 12,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
   }).addTo(map);
   const layers = { points: L.layerGroup().addTo(map), labels: L.layerGroup().addTo(map), paths: L.layerGroup().addTo(map), html: L.layerGroup().addTo(map) };
   const zoomFor = alt => Math.max(2, Math.min(9, Math.round(8.5 - 2.2 * (alt ?? 2))));

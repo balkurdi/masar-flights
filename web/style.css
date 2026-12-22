@@ -112,3 +112,4 @@ html[dir=rtl] .grid dd{text-align:right}
 .map-label{color:#fff;font-weight:600;font-size:13px;text-shadow:0 0 3px #000,0 0 3px #000;white-space:nowrap}
 .map-plane{background:none;border:0}
 .map-plane .plane svg{display:block}
+#globe .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9)}
