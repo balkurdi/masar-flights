@@ -452,7 +452,7 @@ export function routeRows(raw, { dests, airline = '' }, ap) {
     const delay = sched && actual ? Math.round((actual - sched) / 60000) : null;
     rows.push({
       number, airline: alCode, airlineName: it.airline?.name || '', codeshare: it.codeshareStatus === 'IsCodeshared',
-      status: ADB_STATUS[it.status] || 'unknown', rawStatus: it.status || '',
+      status: (ADB_STATUS[it.status] || 'unknown') === 'unknown' && sched > Date.now() ? 'scheduled' : ADB_STATUS[it.status] || 'unknown', rawStatus: it.status || '',
       dep: { sched, rev: dep?.rev || null, runway: dep?.runway || null, terminal: dep?.terminal, gate: dep?.gate },
       arr: { iata: destIata, sched: arr?.sched || null, rev: arr?.rev || null, runway: arr?.runway || null, terminal: arr?.terminal || null, gate: arr?.gate || null },
       delay: delay != null && Math.abs(delay) < 24 * 60 ? delay : null,
@@ -488,7 +488,7 @@ async function adbGet(path, key, { timeout = 20000 } = {}) {
     return txt.trim() ? JSON.parse(txt) : null;
   } finally { clearTimeout(tm); }
 }
-const adbAirport = (a, ap) => { const x = a && ((a.iata && ap.find(a.iata)) || (a.icao && ap.find(a.icao))); return x ? { ...x } : a ? { iata: a.iata || a.icao, city: a.name, lat: a.location?.lat, lon: a.location?.lon, tz: a.timeZone } : null; };
+const adbAirport = (a, ap) => { const x = a && ((a.iata && ap.find(a.iata)) || (a.icao && ap.find(a.icao))); return x ? { ...x } : a ? { iata: a.iata || a.icao || '', city: a.name && a.name !== 'Unknown' ? a.name : '', lat: a.location?.lat, lon: a.location?.lon, tz: a.timeZone } : null; };
 const mins = (a, b) => a && b ? Math.round((a - b) / 60000) : null;
 
 // The flight nearest to now with this number (yesterday's late flight, today's, or tomorrow's early one).
@@ -532,7 +532,8 @@ export async function aedbxBoard(airport, dir, key, ap) {
     const here = adbMove(dir === 'arr' ? it.arrival || it.movement : it.departure || it.movement);
     const otherA = (it.departure || it.arrival) ? (dir === 'arr' ? it.departure?.airport : it.arrival?.airport) : it.movement?.airport;
     const delay = mins(here?.runway || here?.rev, here?.sched);
-    const st = ADB_STATUS[it.status] || 'unknown';
+    let st = ADB_STATUS[it.status] || 'unknown';
+    if (st === 'unknown' && here?.sched > now) st = 'scheduled';
     return { flight: String(it.number || '').replace(/\s+/g, ''), airline: it.airline?.iata, other: adbAirport(otherA, ap) || {}, time: here?.sched, est: here?.rev || here?.runway, delay: delay != null && delay > 0 ? delay : 0,
       status: st === 'departed' || st === 'approaching' ? 'en-route' : st, gate: here?.gate, terminal: here?.terminal };
   }).filter(x => x.time).sort((x, y) => x.time - y.time).slice(0, 120);

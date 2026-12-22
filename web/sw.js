@@ -1,5 +1,5 @@
 // Small offline shell + notification click handling.
-const C = 'masar-v7';
+const C = 'masar-v8';
 const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'core.js', 'data/airports.json', 'img/earth-blue-marble.jpg', 'img/earth-topology.png', 'img/night-sky.png', 'icon-180.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
