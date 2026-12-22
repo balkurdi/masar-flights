@@ -213,11 +213,12 @@ export function finish(o) {
 }
 
 // One call that picks the best source.
-export async function getFlight(input, { key, ap } = {}) {
+export async function getFlight(input, { key, adb, ap } = {}) {
   const f = typeof input === 'string' ? parseFlight(input) : input;
   if (!f) throw new Error('bad-flight');
   let base = null;
-  if (key) base = await airlabsFlight(f, key, ap).catch(e => { if (/key|401|limit|403/i.test(e.message)) throw e; return null; });
+  if (adb) base = await aedbxFlight(f, adb, ap).catch(e => { if (['key', 'limit', 'sub'].includes(e.code)) throw e; return null; });
+  if (!base && key) base = await airlabsFlight(f, key, ap).catch(e => { if (/key|401|limit|403/i.test(e.message)) throw e; return null; });
   if (base && !base.pos?.lat) { // add live position from ADS-B if AirLabs has none
     const ac = await adsbByCallsign(base.icao || f.icao).catch(() => null);
     if (ac) {
@@ -468,4 +469,71 @@ export function cityAirports(ap, a) {
   const s = new Set([a.iata]);
   for (const x of ap.all) if (x.city && x.city === a.city && x.country === a.country && x.iata) s.add(x.iata);
   return s;
+}
+
+// ---------- AeroDataBox in place of AirLabs: one flight's status, and an airport's board ----------
+const ADB_SIMPLE = { Unknown: 'scheduled', Expected: 'scheduled', CheckIn: 'scheduled', Boarding: 'scheduled', GateClosed: 'scheduled', Delayed: 'scheduled',
+  Departed: 'en-route', EnRoute: 'en-route', Approaching: 'en-route', Arrived: 'landed', Canceled: 'cancelled', CanceledUncertain: 'cancelled', Diverted: 'diverted' };
+async function adbGet(path, key, { timeout = 20000 } = {}) {
+  const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), timeout);
+  try {
+    const r = await fetch(`${AEDBX}${path}`, { signal: ctl.signal, headers: { 'x-api-market-key': key, Accept: 'application/json' } });
+    if (r.status === 204) return null;
+    const txt = await r.text();
+    if (r.status === 401 || r.status === 403) throw Object.assign(new Error('key'), { code: 'key' });
+    if (r.status === 429) throw Object.assign(new Error('limit'), { code: 'limit' });
+    if (/subscription/i.test(txt) && r.status >= 400) throw Object.assign(new Error('sub'), { code: 'sub' });
+    if (r.status === 400 || r.status === 404) return null;
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return txt.trim() ? JSON.parse(txt) : null;
+  } finally { clearTimeout(tm); }
+}
+const adbAirport = (a, ap) => { const x = a && ((a.iata && ap.find(a.iata)) || (a.icao && ap.find(a.icao))); return x ? { ...x } : a ? { iata: a.iata || a.icao, city: a.name, lat: a.location?.lat, lon: a.location?.lon, tz: a.timeZone } : null; };
+const mins = (a, b) => a && b ? Math.round((a - b) / 60000) : null;
+
+// The flight nearest to now with this number (yesterday's late flight, today's, or tomorrow's early one).
+export async function aedbxFlight(f, key, ap) {
+  const num = f.iata || f.icao;
+  const list = await adbGet(`/flights/number/${encodeURIComponent(num)}?withAircraftImage=false&withLocation=true`, key);
+  const arr = Array.isArray(list) ? list : list ? [list] : [];
+  if (!arr.length) return null;
+  const now = Date.now();
+  const when = x => adbT(x.departure, 'scheduledTime') || adbT(x.arrival, 'scheduledTime') || now;
+  // Prefer a flight that is under way or still to come; otherwise the latest one.
+  const live = arr.filter(x => !['Arrived', 'Canceled', 'CanceledUncertain'].includes(x.status) || when(x) > now - 6 * 3600e3);
+  const pick = (live.length ? live : arr).sort((a, b) => Math.abs(when(a) - now) - Math.abs(when(b) - now))[0];
+  const d = adbMove(pick.departure), a = adbMove(pick.arrival);
+  const dep = adbAirport(pick.departure?.airport, ap), arrA = adbAirport(pick.arrival?.airport, ap);
+  const loc = pick.location;
+  const out = {
+    source: 'aedbx', iata: String(pick.number || num).replace(/\s+/g, ''), icao: f.icao || null, callsign: pick.callSign || f.icao || null,
+    airline: pick.airline?.iata || f.iataAirline,
+    dep: dep && { ...dep, sched: d?.sched, est: d?.rev || null, act: d?.runway || null, terminal: d?.terminal, gate: d?.gate, delay: mins(d?.runway || d?.rev, d?.sched) },
+    arr: arrA && { ...arrA, sched: a?.sched, est: a?.rev || null, act: a?.runway || null, terminal: a?.terminal, gate: a?.gate, baggage: pick.arrival?.baggageBelt || null, delay: mins(a?.runway || a?.rev, a?.sched) },
+    status: ADB_SIMPLE[pick.status] || 'unknown',
+    aircraft: { reg: pick.aircraft?.reg, type: pick.aircraft?.model, hex: pick.aircraft?.modeS ? pick.aircraft.modeS.toLowerCase() : undefined },
+    pos: loc?.lat != null ? { lat: loc.lat, lon: loc.lon, heading: loc.trueTrack?.deg ?? null, altM: loc.altitude?.meter != null ? Math.round(loc.altitude.meter) : null, speedKmh: loc.groundSpeed?.kmPerHour != null ? Math.round(loc.groundSpeed.kmPerHour) : null, onGround: false, ts: utc(loc.reportedAtUtc) || now } : null,
+    updated: now
+  };
+  if (out.status === 'en-route' && out.dep && out.dep.delay == null) out.dep.delay = 0;
+  finish(out);
+  return out;
+}
+
+// An airport's departures or arrivals from an hour ago to 11 hours ahead (one 12-hour window, about 2 units).
+export async function aedbxBoard(airport, dir, key, ap) {
+  const a = ap.find(airport); if (!a) return [];
+  const now = Date.now();
+  const loc = ms => new Intl.DateTimeFormat('sv-SE', { timeZone: a.tz || 'UTC', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(ms).replace(' ', 'T');
+  const q = `withLeg=true&direction=${dir === 'arr' ? 'Arrival' : 'Departure'}&withCancelled=true&withCodeshared=false&withCargo=false&withPrivate=false&withLocation=false`;
+  const j = await adbGet(`/flights/airports/iata/${a.iata}/${loc(now - 3600e3)}/${loc(now + 11 * 3600e3 - 60e3)}?${q}`, key);
+  const list = (dir === 'arr' ? j?.arrivals : j?.departures) || [];
+  return list.map(it => {
+    const here = adbMove(dir === 'arr' ? it.arrival || it.movement : it.departure || it.movement);
+    const otherA = (it.departure || it.arrival) ? (dir === 'arr' ? it.departure?.airport : it.arrival?.airport) : it.movement?.airport;
+    const delay = mins(here?.runway || here?.rev, here?.sched);
+    const st = ADB_STATUS[it.status] || 'unknown';
+    return { flight: String(it.number || '').replace(/\s+/g, ''), airline: it.airline?.iata, other: adbAirport(otherA, ap) || {}, time: here?.sched, est: here?.rev || here?.runway, delay: delay != null && delay > 0 ? delay : 0,
+      status: st === 'departed' || st === 'approaching' ? 'en-route' : st, gate: here?.gate, terminal: here?.terminal };
+  }).filter(x => x.time).sort((x, y) => x.time - y.time).slice(0, 120);
 }

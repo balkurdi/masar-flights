@@ -1,4 +1,4 @@
-import { parseFlight, getFlight, airlabsBoard, adsbAround, adsbByCallsign, routeByCallsign, aircraftByHex, indexAirports, interp, distKm, bearing, compass, airlineName, detectEvents, finish, cityName, indexAirlines, searchAirlines, searchAirports, parseQuery, airlabsAirlineFlights, localDate, addDays, routeWindows, aedbxDepartures, routeRows, cityAirports } from './core.js';
+import { parseFlight, getFlight, airlabsBoard, adsbAround, adsbByCallsign, routeByCallsign, aircraftByHex, indexAirports, interp, distKm, bearing, compass, airlineName, detectEvents, finish, cityName, indexAirlines, searchAirlines, searchAirports, parseQuery, airlabsAirlineFlights, aedbxBoard, localDate, addDays, routeWindows, aedbxDepartures, routeRows, cityAirports } from './core.js';
 {
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -18,10 +18,10 @@ const T = {
     st: { scheduled: 'مجدولة', taxi: 'تتحرك على الأرض', 'en-route': 'في الجو', landed: 'هبطت', cancelled: 'ملغاة', diverted: 'تحوّلت', ground: 'على الأرض', unknown: 'غير معروف' },
     dep: 'إقلاع', arr: 'وصول', alt: 'الارتفاع', spd: 'السرعة', hdg: 'الاتجاه', left: 'المسافة الباقية', ac: 'الطائرة', eta: 'الوصول المتوقع', delay: 'تأخير', min: 'د', onTime: 'في الموعد',
     gate: 'البوابة', term: 'المبنى', belt: 'سير الحقائب', localTime: 'بالتوقيت المحلي', watchBtn: 'تابعها بالخلفية', unwatch: 'أوقف المتابعة', copy: 'انسخ الرابط', copied: 'نُسخ الرابط',
-    loading: 'جاري البحث…', notFound: 'ما لقيت هذه الرحلة في الجو الآن.', needKey: 'للرحلات المجدولة والتأخير والبوابات أضف مفتاح AirLabs من الإعدادات.', badFlight: 'ما فهمت البحث. اكتب رقم الرحلة، أو اسم الشركة مع الرقم مثل «الملكية 185»، أو اسم مطار.', flightsAt: 'رحلات مطار', airlineNow: 'رحلات {a} في الجو الآن', airlineNeedNum: 'اكتب رقم الرحلة بعد اسم الشركة، مثل «{a} 185».', airlineNeedKey: 'لعرض كل رحلات {a} في الجو الآن، أضف مفتاح AirLabs من الإعدادات.', typeNum: 'اكتب الرقم', airlineK: 'شركة طيران', airportK: 'مطار',
+    loading: 'جاري البحث…', notFound: 'ما لقيت هذه الرحلة في الجو الآن.', needKey: 'للرحلات المجدولة والتأخير والبوابات أضف مفتاح AeroDataBox من الإعدادات.', badFlight: 'ما فهمت البحث. اكتب رقم الرحلة، أو اسم الشركة مع الرقم مثل «الملكية 185»، أو اسم مطار.', flightsAt: 'رحلات مطار', airlineNow: 'رحلات {a} في الجو الآن', airlineNeedNum: 'اكتب رقم الرحلة بعد اسم الشركة، مثل «{a} 185».', airlineNeedKey: 'لعرض كل رحلات {a} في الجو الآن، أضف مفتاح AirLabs من الإعدادات.', typeNum: 'اكتب الرقم', airlineK: 'شركة طيران', airportK: 'مطار',
     netErr: 'تعذّر الاتصال بمصدر البيانات. جرّب بعد قليل.', keyErr: 'مفتاح AirLabs غير صالح أو انتهى رصيده الشهري.', srcAdsb: 'المصدر: بث ADS-B مباشر من adsb.lol', srcAirlabs: 'المصدر: AirLabs مع بث ADS-B',
     updated: 'آخر تحديث', ago: 'منذ', sec: 'ث', nowLabel: 'الآن', inT: 'بعد', h: 'س', m: 'د',
-    around: 'الطائرات حول المطار الآن', aroundHint: 'بدون مفتاح AirLabs لا تظهر جداول المطار، فهذه الطائرات القريبة منه الآن. اضغط على أي رحلة لتتبّعها.', noFlights: 'لا رحلات ظاهرة الآن.', badAirport: 'ما لقيت هذا المطار. جرّب اسم المدينة، مثل عمّان أو روما.',
+    around: 'الطائرات حول المطار الآن', aroundHint: 'بدون مفتاح AeroDataBox لا تظهر جداول المطار، فهذه الطائرات القريبة منه الآن. اضغط على أي رحلة لتتبّعها.', noFlights: 'لا رحلات ظاهرة الآن.', badAirport: 'ما لقيت هذا المطار. جرّب اسم المدينة، مثل عمّان أو روما.',
     noWatch: 'لا متابعات بعد. افتح رحلة واضغط «تابعها بالخلفية».', needTopics: 'أضف قناتي ntfy من الإعدادات أولاً، ثم جرّب من جديد.', watchSent: 'طُلبت المتابعة. يصلك تأكيد على الهاتف خلال دقائق.', unwatchSent: 'طُلب إيقاف المتابعة.',
     saved: 'حُفظت الإعدادات.', pushSent: 'أُرسل تنبيه تجريبي. افتح تطبيق ntfy على الهاتف.', pushFail: 'ما وصل التنبيه. تأكد من اسم القناة والخادم.', waSent: 'أُرسل طلب رسالة واتساب. تصلك خلال دقيقة إن كانت البيانات صحيحة.', waNeed: 'أدخل رقمك ومفتاح CallMeBot أولاً.',
     notifOn: 'التنبيهات مفعّلة.', notifOff: 'ما سمح المتصفح بالتنبيهات. على الآيفون أضف التطبيق للشاشة الرئيسية أولاً.', demoName: 'رحلة تجريبية', demoNote: 'بيانات تجريبية للعرض فقط', testMsg: 'تجربة من مسار: التنبيهات تعمل ✅', preview: 'هذه نسخة معاينة لا تصل للبيانات الحية. البحث الحي يعمل في النسخة المنشورة على GitHub. جرّب الرحلة التجريبية هنا.' },
@@ -36,31 +36,31 @@ const T = {
     st: { scheduled: 'Scheduled', taxi: 'Taxiing', 'en-route': 'In the air', landed: 'Landed', cancelled: 'Cancelled', diverted: 'Diverted', ground: 'On the ground', unknown: 'Unknown' },
     dep: 'Departure', arr: 'Arrival', alt: 'Altitude', spd: 'Speed', hdg: 'Heading', left: 'Distance left', ac: 'Aircraft', eta: 'Expected arrival', delay: 'Delay', min: 'min', onTime: 'On time',
     gate: 'Gate', term: 'Terminal', belt: 'Baggage belt', localTime: 'local time', watchBtn: 'Watch in background', unwatch: 'Stop watching', copy: 'Copy link', copied: 'Link copied',
-    loading: 'Searching…', notFound: 'This flight is not in the air right now.', needKey: 'For scheduled flights, delays and gates, add an AirLabs key in Settings.', badFlight: 'I could not read that. Type a flight number, an airline with the number like “Royal Jordanian 185”, or an airport name.', flightsAt: 'Flights at', airlineNow: '{a} flights in the air now', airlineNeedNum: 'Type the flight number after the airline, like “{a} 185”.', airlineNeedKey: 'To list every {a} flight in the air now, add an AirLabs key in Settings.', typeNum: 'type the number', airlineK: 'Airline', airportK: 'Airport',
+    loading: 'Searching…', notFound: 'This flight is not in the air right now.', needKey: 'For scheduled flights, delays and gates, add an AeroDataBox key in Settings.', badFlight: 'I could not read that. Type a flight number, an airline with the number like “Royal Jordanian 185”, or an airport name.', flightsAt: 'Flights at', airlineNow: '{a} flights in the air now', airlineNeedNum: 'Type the flight number after the airline, like “{a} 185”.', airlineNeedKey: 'To list every {a} flight in the air now, add an AirLabs key in Settings.', typeNum: 'type the number', airlineK: 'Airline', airportK: 'Airport',
     netErr: 'Could not reach the data source. Try again shortly.', keyErr: 'The AirLabs key is invalid or its monthly quota is used up.', srcAdsb: 'Source: live ADS-B from adsb.lol', srcAirlabs: 'Source: AirLabs with live ADS-B',
     updated: 'Updated', ago: 'ago', sec: 's', nowLabel: 'now', inT: 'in', h: 'h', m: 'm',
-    around: 'Planes around the airport now', aroundHint: 'Without an AirLabs key there is no timetable, so these are the planes near the airport now. Tap one to track it.', noFlights: 'No flights showing now.', badAirport: 'Airport not found. Try the city name, like Amman or Rome.',
+    around: 'Planes around the airport now', aroundHint: 'Without an AeroDataBox key there is no timetable, so these are the planes near the airport now. Tap one to track it.', noFlights: 'No flights showing now.', badAirport: 'Airport not found. Try the city name, like Amman or Rome.',
     noWatch: 'Nothing watched yet. Open a flight and tap “Watch in background”.', needTopics: 'Add the two ntfy topics in Settings first.', watchSent: 'Watch requested. A confirmation reaches your phone within minutes.', unwatchSent: 'Stop requested.',
     saved: 'Settings saved.', pushSent: 'Test alert sent. Open the ntfy app on your phone.', pushFail: 'The alert did not go through. Check the topic and server.', waSent: 'WhatsApp request sent. It arrives within a minute if the details are right.', waNeed: 'Enter your number and CallMeBot key first.',
     notifOn: 'Notifications are on.', notifOff: 'The browser did not allow notifications. On iPhone, add the app to the Home Screen first.', demoName: 'Demo flight', demoNote: 'Demo data for display only', testMsg: 'Test from Masar: alerts work ✅', preview: 'This preview cannot reach live data. Live search works in the version published on GitHub. Try the demo flight here.' }
 };
 Object.assign(T.ar, { tRoute: 'مواعيد خط', rAirline: 'شركة الطيران (اختياري)', phRAl: 'مثل الملكية أو Emirates', rFrom: 'من', rTo: 'إلى', phRFrom: 'عمّان', phRTo: 'روما', rShow: 'اعرض المواعيد',
   rHint: 'اكتب شركة الطيران والمدينتين، فتظهر رحلات الخط من ثلاث أيام قبل إلى ثلاث أيام بعد، بأوقاتها الفعلية والتأخير والبوابة.', rDemo: 'جرّب مثالاً تجريبياً',
-  sAdb: 'مفتاح AeroDataBox من API.market (لمواعيد الخط)', sAdbHint: 'بحث الخط لسبعة أيام يستهلك حوالي 28 وحدة. الأيام الماضية تُحفظ على جهازك فلا تُحسب مرة ثانية.', adbUsed: 'استهلكت هذا الشهر حوالي {a} وحدة.',
+  sAdb: 'مفتاح AeroDataBox من API.market', sAdbHint: 'لتفاصيل الرحلات ولوحات المطارات ومواعيد الخط. بحث الخط لسبعة أيام يستهلك حوالي 28 وحدة، ولوحة المطار حوالي وحدتين. الأيام الماضية تُحفظ على جهازك فلا تُحسب مرة ثانية.', adbUsed: 'استهلكت هذا الشهر حوالي {a} وحدة.',
   rNeedKey: 'لعرض مواعيد الخط أضف مفتاح AeroDataBox من الإعدادات.', rNeedFrom: 'اختر مطار المغادرة.', rNeedTo: 'اختر مطار الوصول.', rBadAl: 'ما لقيت شركة الطيران هذه. جرّب اسمها بالإنجليزي أو رمزها مثل RJ، أو اتركها فاضية.',
   rToday: 'اليوم', rAgo: 'قبل {a} أيام', rAgo1: 'أمس', rIn: 'بعد {a} أيام', rIn1: 'بكرا', rNone: 'لا رحلات على هذا الخط في هذا اليوم.', rDayErr: 'تعذّر جلب هذا اليوم.', rOut: 'هذا اليوم خارج المدى الذي تغطيه الخدمة.',
   rAll: 'كل الشركات', rLocal: 'الأوقات بالتوقيت المحلي لكل مطار.', rLoading: 'جاري جلب الأيام السبعة…', rCount: 'جُلب {a} من 14',
   adbKeyErr: 'مفتاح AeroDataBox غير صالح، أو الاشتراك غير مفعّل على API.market.', adbLimit: 'انتهى رصيد AeroDataBox أو تجاوزت عدد الطلبات المسموح. جرّب بعد قليل أو راجع اشتراكك.', adbNet: 'تعذّر الاتصال بـ AeroDataBox من المتصفح.',
-  noWebgl: 'المتصفح ما شغّل الكرة الأرضية (WebGL). في كروم: الإعدادات ثم النظام، وفعّل «استخدام تسريع الرسومات»، ثم أعد تشغيل كروم. باقي التطبيق شغّال.', adbSub: 'المفتاح شغّال، بس ما في اشتراك فعّال بـ AeroDataBox. افتح صفحة AeroDataBox على API.market واشترك بالخطة المجانية Basic.', rDemoNote: 'بيانات تجريبية للعرض فقط', cs: 'رمز مشترك', arrAt: 'وصول' });
+  noWebgl: 'المتصفح ما شغّل الكرة الأرضية (WebGL). في كروم: الإعدادات ثم النظام، وفعّل «استخدام تسريع الرسومات»، ثم أعد تشغيل كروم. باقي التطبيق شغّال.', srcAedbx: 'المصدر: AeroDataBox مع بث ADS-B', notFoundAny: 'ما لقيت رحلة بهذا الرقم قريبة من اليوم.', airlineUseRoute: 'أو افتح «مواعيد خط» واكتب المدينتين لتشوف كل رحلات {a} على الخط.', adbSub: 'المفتاح شغّال، بس ما في اشتراك فعّال بـ AeroDataBox. افتح صفحة AeroDataBox على API.market واشترك بالخطة المجانية Basic.', rDemoNote: 'بيانات تجريبية للعرض فقط', cs: 'رمز مشترك', arrAt: 'وصول' });
 Object.assign(T.ar.st, { checkin: 'تسجيل الركاب', boarding: 'الصعود', gateclosed: 'أُغلقت البوابة', departed: 'أقلعت', delayed: 'متأخرة', approaching: 'تقترب' });
 Object.assign(T.en, { tRoute: 'Route times', rAirline: 'Airline (optional)', phRAl: 'e.g. Royal Jordanian', rFrom: 'From', rTo: 'To', phRFrom: 'Amman', phRTo: 'Rome', rShow: 'Show times',
   rHint: "Type the airline and the two cities to see the route's flights from three days ago to three days ahead, with actual times, delays and gates.", rDemo: 'Try an example',
-  sAdb: 'AeroDataBox key from API.market (for route times)', sAdbHint: 'A 7-day route search uses about 28 units. Past days are kept on your device, so they are not counted again.', adbUsed: 'About {a} units used this month.',
+  sAdb: 'AeroDataBox key from API.market', sAdbHint: 'For flight details, airport boards and route times. A 7-day route search uses about 28 units, an airport board about 2. Past days are kept on your device, so they are not counted again.', adbUsed: 'About {a} units used this month.',
   rNeedKey: 'To see route times, add an AeroDataBox key in Settings.', rNeedFrom: 'Choose the departure airport.', rNeedTo: 'Choose the arrival airport.', rBadAl: 'Airline not found. Try its English name or code like RJ, or leave it empty.',
   rToday: 'Today', rAgo: '{a} days ago', rAgo1: 'Yesterday', rIn: 'In {a} days', rIn1: 'Tomorrow', rNone: 'No flights on this route that day.', rDayErr: 'Could not load this day.', rOut: 'This day is outside what the service covers.',
   rAll: 'All airlines', rLocal: 'Times are local at each airport.', rLoading: 'Loading the seven days…', rCount: '{a} of 14 loaded',
   adbKeyErr: 'The AeroDataBox key is invalid, or the subscription is not active on API.market.', adbLimit: 'AeroDataBox units are used up or too many requests were made. Try again shortly or check your subscription.', adbNet: 'Could not reach AeroDataBox from the browser.',
-  noWebgl: 'The browser could not start the globe (WebGL). In Chrome: Settings, System, turn on “Use graphics acceleration”, then restart Chrome. The rest of the app works.', adbSub: 'The key works, but there is no active AeroDataBox subscription. Open AeroDataBox on API.market and subscribe to the free Basic plan.', rDemoNote: 'Demo data for display only', cs: 'codeshare', arrAt: 'Arrives' });
+  noWebgl: 'The browser could not start the globe (WebGL). In Chrome: Settings, System, turn on “Use graphics acceleration”, then restart Chrome. The rest of the app works.', srcAedbx: 'Source: AeroDataBox with live ADS-B', notFoundAny: 'No flight with this number near today.', airlineUseRoute: 'Or open “Route times” and type the two cities to see every {a} flight on the route.', adbSub: 'The key works, but there is no active AeroDataBox subscription. Open AeroDataBox on API.market and subscribe to the free Basic plan.', rDemoNote: 'Demo data for display only', cs: 'codeshare', arrAt: 'Arrives' });
 Object.assign(T.en.st, { checkin: 'Check-in', boarding: 'Boarding', gateclosed: 'Gate closed', departed: 'Departed', delayed: 'Delayed', approaching: 'Approaching' });
 let lang = store.get('lang', 'ar');
 const t = k => T[lang][k] ?? T.ar[k] ?? k;
@@ -194,7 +194,7 @@ function renderFlight(f) {
       ${f.demo ? '' : `<button class="primary" id="watchBtn">${isWatched ? t('unwatch') : t('watchBtn')}</button>`}
       <button class="ghost" id="copyBtn">${t('copy')}</button>
     </div>
-    <p class="muted small">${f.demo ? t('demoNote') : (f.source === 'airlabs' ? t('srcAirlabs') : t('srcAdsb')) + ' · ' + t('updated') + ' ' + fmtT(f.updated)}${!S.key && !f.demo ? '<br>' + esc(t('needKey')) : ''}</p>
+    <p class="muted small">${f.demo ? t('demoNote') : (f.source === 'aedbx' ? t('srcAedbx') : f.source === 'airlabs' ? t('srcAirlabs') : t('srcAdsb')) + ' · ' + t('updated') + ' ' + fmtT(f.updated)}${!S.key && !S.adb && !f.demo ? '<br>' + esc(t('needKey')) : ''}</p>
   </article>`;
   $('watchBtn')?.addEventListener('click', () => toggleWatch(f));
   $('copyBtn').addEventListener('click', async () => { try { await navigator.clipboard.writeText(location.origin + location.pathname + '?f=' + (f.iata || f.icao)); toast(t('copied')); } catch {} });
@@ -207,8 +207,8 @@ async function track(input, { quiet = false } = {}) {
   stopDemo();
   if (!quiet) $('fOut').innerHTML = `<p class="empty">${esc(t('loading'))}</p>`;
   try {
-    const r = await getFlight(f, { key: S.key, ap: AP });
-    if (!r) { $('fOut').innerHTML = PREVIEW ? `<p class="empty">${esc(t('preview'))}</p>` : `<p class="empty">${esc(t('notFound'))}<br>${S.key ? '' : esc(t('needKey'))}</p>`; return; }
+    const r = await getFlight(f, { key: S.key, adb: S.adb, ap: AP });
+    if (!r) { $('fOut').innerHTML = PREVIEW ? `<p class="empty">${esc(t('preview'))}</p>` : `<p class="empty">${esc(S.adb ? t('notFoundAny') : t('notFound'))}<br>${S.adb || S.key ? '' : esc(t('needKey'))}</p>`; return; }
     if (r.aircraft?.hex && !r.aircraft.photo) aircraftByHex(r.aircraft.hex).then(a => { if (a && cur && cur.aircraft?.hex === r.aircraft.hex) { Object.assign(cur.aircraft, a, { reg: cur.aircraft.reg || a.reg }); renderFlight(cur); } }).catch(() => {});
     r.trail = cur && (cur.iata || cur.icao) === (r.iata || r.icao) ? (cur.trail || []) : [];
     if (r.pos && r.status === 'en-route') r.trail.push({ lat: r.pos.lat, lon: r.pos.lon });
@@ -220,16 +220,18 @@ async function track(input, { quiet = false } = {}) {
     history.replaceState(null, '', '?f=' + encodeURIComponent(r.iata || r.icao));
     schedule();
   } catch (e) {
-    $('fOut').innerHTML = `<p class="empty">${esc(/key|401|403|limit/i.test(e.message) ? t('keyErr') : PREVIEW ? t('preview') : t('netErr'))}</p>`;
+    $('fOut').innerHTML = `<p class="empty">${esc(errText(e))}</p>`;
   }
 }
+function errText(e) { return e.code === 'sub' ? t('adbSub') : e.code === 'key' ? (S.adb ? t('adbKeyErr') : t('keyErr')) : e.code === 'limit' ? t('adbLimit') : /key|401|403|limit/i.test(e.message) ? t('keyErr') : PREVIEW ? t('preview') : t('netErr'); }
 function schedule() {
   clearTimeout(timer);
   if (!cur || cur.demo || ['landed', 'cancelled'].includes(cur.status)) return;
   timer = setTimeout(async () => {
     if (document.hidden) return schedule();
-    // AirLabs has a monthly quota, so full refresh every 3 min; live position every 20 s from ADS-B.
-    if (cur.source !== 'airlabs' || Date.now() - lastFull > 180e3) return track(cur.iata || cur.icao, { quiet: true });
+    // Paid sources have a quota: full refresh every 3 min (AirLabs) or 10 min (AeroDataBox); live position every 20 s from ADS-B.
+    const fullEvery = cur.source === 'aedbx' ? 600e3 : 180e3;
+    if (!['airlabs', 'aedbx'].includes(cur.source) || Date.now() - lastFull > fullEvery) return track(cur.iata || cur.icao, { quiet: true });
     const ac = await adsbByCallsign(cur.icao).catch(() => null);
     if (ac) {
       const before = structuredClone(cur);
@@ -331,10 +333,10 @@ async function board(code) {
   if (!a) { $('aOut').innerHTML = `<p class="empty">${esc(t('badAirport'))}</p>`; return; }
   $('aOut').innerHTML = `<p class="empty">${esc(t('loading'))}</p>`;
   G?.pointsData([a]).labelsData([a]).pathsData([]).htmlElementsData([]);
-  G?.pointOfView({ lat: a.lat, lng: a.lon, altitude: S.key ? 1.4 : 0.8 }, 1200);
+  G?.pointOfView({ lat: a.lat, lng: a.lon, altitude: S.adb || S.key ? 1.4 : 0.8 }, 1200);
   try {
-    if (S.key) {
-      const rows = await airlabsBoard(a.iata, dir, S.key, AP);
+    if (S.adb || S.key) {
+      const rows = S.adb ? await boardCached(a.iata, dir) : await airlabsBoard(a.iata, dir, S.key, AP);
       $('aOut').innerHTML = `<p class="muted small">${esc(a.name)} · ${t('localTime')}</p>` + (rows.length ? `<table class="board"><tbody>${rows.map(r => {
         const late = r.delay >= 10, st = T[lang].st[{ active: 'en-route', 'en-route': 'en-route' }[r.status] || r.status] || r.status || '';
         return `<tr data-f="${esc(r.flight)}"><td class="t">${late ? `<s class="muted">${fmtT(r.time, a.tz)}</s><br>${fmtT(r.est, a.tz)}` : fmtT(r.time, a.tz)}</td>
@@ -354,8 +356,16 @@ async function board(code) {
     }
     store.set('lastAirport', a.iata);
   } catch (e) {
-    $('aOut').innerHTML = `<p class="empty">${esc(/key|401|403|limit/i.test(e.message) ? t('keyErr') : PREVIEW ? t('preview') : t('netErr'))}</p>`;
+    $('aOut').innerHTML = `<p class="empty">${esc(errText(e))}</p>`;
   }
+}
+// The board is kept for 10 minutes, so switching tabs or directions doesn't spend units again.
+async function boardCached(iata, d) {
+  const k = `board.${iata}.${d}`, c = store.get(k, null);
+  if (c && Date.now() < c.exp) return c.rows;
+  const rows = await aedbxBoard(iata, d, S.adb, AP); addUsed(2);
+  try { store.set(k, { exp: Date.now() + 10 * 60e3, rows }); } catch {}
+  return rows;
 }
 $('aOut').addEventListener('click', e => { const r = e.target.closest('tr[data-f]'); if (r) { showTab('flight'); $('q').value = r.dataset.f; track(r.dataset.f); } });
 
@@ -380,8 +390,9 @@ async function airlineView(al, near = []) {
   stopDemo(); clearTimeout(timer);
   const name = lang === 'ar' ? al.ar || al.name : al.name;
   if (!S.key) {
-    $('fOut').innerHTML = `<div class="empty"><p>${esc(fill('airlineNeedNum', name))}</p><p class="small">${esc(fill('airlineNeedKey', name))}</p></div>`;
-    $('q').value = name + ' '; $('q').focus();
+    $('fOut').innerHTML = `<div class="empty"><p>${esc(fill('airlineNeedNum', name))}</p><p class="small">${esc(fill('airlineUseRoute', name))}</p><button type="button" class="ghost" id="toRoute">${esc(t('tRoute'))}</button></div>`;
+    $('toRoute').onclick = () => { showTab('route'); rSel.al = al; $('rAl').value = name; if (near[0]) { rSel.to = near[0]; $('rTo').value = `${cityName(near[0], lang)} (${near[0].iata})`; } $('rFrom').focus(); };
+    $('q').value = name + ' ';
     return;
   }
   $('fOut').innerHTML = `<p class="empty">${esc(t('loading'))}</p>`;

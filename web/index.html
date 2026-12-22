@@ -94,12 +94,12 @@
     <div class="tab" id="tab-settings" hidden>
       <form id="sForm" class="settings" autocomplete="off">
         <h3 data-i="sData">بيانات الرحلات</h3>
-        <label><span data-i="sKey">مفتاح AirLabs (اختياري، مجاني)</span>
+        <label hidden><span data-i="sKey">مفتاح AirLabs (اختياري، مجاني)</span>
           <input id="s-key" type="password" spellcheck="false" autocomplete="off"></label>
-        <label><span data-i="sAdb">مفتاح AeroDataBox من API.market (لمواعيد الخط)</span>
+        <label><span data-i="sAdb">مفتاح AeroDataBox من API.market</span>
           <input id="s-adb" type="password" spellcheck="false" autocomplete="off"></label>
         <p class="muted small"><span data-i="sAdbHint">بحث الخط لسبعة أيام يستهلك حوالي 28 وحدة. الأيام الماضية تُحفظ على جهازك فلا تُحسب مرة ثانية.</span> <span id="adbUsed"></span></p>
-        <p class="muted small" data-i="sKeyHint">بدونه يعمل التتبع الحي للطائرات في الجو. معه تظهر الرحلات المجدولة والتأخير والبوابات ولوحات المطارات.</p>
+        <p class="muted small" data-i="sKeyHint" hidden>بدونه يعمل التتبع الحي للطائرات في الجو. معه تظهر الرحلات المجدولة والتأخير والبوابات ولوحات المطارات.</p>
 
         <h3 data-i="sPush">تنبيهات الهاتف (ntfy)</h3>
         <label><span data-i="sAlert">قناة التنبيهات</span><input id="s-alert" spellcheck="false"></label>
@@ -127,7 +127,7 @@
 </main>
 
 <div id="toast" class="toast" role="status" hidden></div>
-<p class="foot muted small"><span data-i="credit">البيانات: adsb.lol و adsbdb و AirLabs و AeroDataBox. صور الأرض: NASA.</span></p>
+<p class="foot muted small"><span data-i="credit">البيانات: adsb.lol و adsbdb و AeroDataBox. صور الأرض: NASA.</span></p>
 
 <script src="https://cdn.jsdelivr.net/npm/globe.gl@2.46.2/dist/globe.gl.min.js"></script>
 <script type="module" src="app.js"></script>
