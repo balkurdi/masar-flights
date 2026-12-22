@@ -96,7 +96,7 @@ const fill = (k, a) => t(k).replace('{a}', a);
 let G = null, spin = false;
 const planeSvg = '<svg viewBox="0 0 24 24" width="26" height="26"><path fill="currentColor" stroke="#0d1b24" stroke-width=".6" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>';
 function initGlobe() {
-  if (!window.Globe) { $('globeMsg').textContent = 'Globe library not loaded'; return; }
+  if (!window.Globe) throw new Error('no globe library');
   const el = $('globe');
   G = Globe({ animateIn: true })(el)
     .globeImageUrl('img/earth-blue-marble.jpg').bumpImageUrl('img/earth-topology.png').backgroundImageUrl('img/night-sky.png')
@@ -300,10 +300,12 @@ function toast(m) { const e = $('toast'); e.textContent = m; e.hidden = false; c
 
 // ---------- background watch (via ntfy commands to the GitHub watcher) ----------
 const watches = () => store.get('watches', []);
-async function sendCmd(obj) {
-  const r = await fetch(`${S.server}/${encodeURIComponent(S.cmd)}`, { method: 'POST', body: JSON.stringify(obj) });
-  if (!r.ok) throw new Error('ntfy ' + r.status);
+// ntfy.sh does not let a web page read its reply, so the message is sent without waiting for one (title and tags go in the address).
+function ntfyPublish(topic, body, title) {
+  const q = title ? `?title=${encodeURIComponent(title)}&tags=airplane` : '';
+  return fetch(`${S.server}/${encodeURIComponent(topic)}${q}`, { method: 'POST', mode: 'no-cors', body });
 }
+async function sendCmd(obj) { await ntfyPublish(S.cmd, JSON.stringify(obj)); }
 async function toggleWatch(f) {
   if (!S.cmd || !S.alert) { toast(t('needTopics')); return; }
   const id = f.iata || f.icao, list = watches(), on = list.some(w => w.flight === id);
@@ -652,7 +654,8 @@ $('sForm').addEventListener('submit', e => { e.preventDefault(); readSettings();
 $('gen').addEventListener('click', () => { $('s-alert').value = rnd('masar-alerts'); $('s-cmd').value = rnd('masar-cmd'); });
 $('testPush').addEventListener('click', async () => {
   readSettings();
-  try { const r = await fetch(`${S.server}/${encodeURIComponent(S.alert)}`, { method: 'POST', body: t('testMsg'), headers: { Title: t('app'), Tags: 'airplane' } }); $('sMsg').textContent = r.ok ? t('pushSent') : t('pushFail'); }
+  if (!S.alert) { $('sMsg').textContent = t('needTopics'); return; }
+  try { await ntfyPublish(S.alert, t('testMsg'), t('app')); $('sMsg').textContent = t('pushSent'); }
   catch { $('sMsg').textContent = t('pushFail'); }
 });
 $('testWa').addEventListener('click', () => { readSettings(); if (!S.phone || !S.wakey) { $('sMsg').textContent = t('waNeed'); return; } sendWa(t('testMsg')); $('sMsg').textContent = t('waSent'); });
@@ -663,7 +666,15 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude|c
 // A setup link (#setup=alerts-topic,commands-topic) copies the ntfy topic names to this device. It stays in the address bar only, never sent to a server.
 { const m = location.hash.match(/^#setup=([\w-]+),([\w-]+)$/); if (m) { S.alert = m[1]; S.cmd = m[2]; store.set('settings', S); history.replaceState(null, '', location.pathname + location.search); setTimeout(() => toast(t('setupDone')), 500); } }
 loadSettings(); applyLang();
-try { initGlobe(); } catch (e) { G = null; $('globeMsg').textContent = t('noWebgl'); }
+try { initGlobe(); } catch (e) { G = null; useFlatMap(); }
+async function useFlatMap() {
+  try {
+    const { makeFlatMap } = await import('./flatmap.js');
+    G = await makeFlatMap($('globe'), planeSvg);
+    $('globeMsg').hidden = true; $('spin').hidden = true;
+    if (cur) drawFlight(cur, true); else if (lastRoute) { const { from, to } = lastRoute; G.pointsData([from, to]).labelsData([from, to]).pathsData([{ pts: gcPoints(from, to, 96), color: 'rgba(255,106,61,.85)', w: 0.5, dash: true }]); }
+  } catch { $('globeMsg').textContent = t('noWebgl'); }
+}
 const qs = new URLSearchParams(location.search);
 if (qs.get('f')) { $('q').value = qs.get('f'); track(qs.get('f')); }
 else if (qs.has('demo')) demo();
