@@ -1,0 +1,43 @@
+name: Flight watcher
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: watcher
+  cancel-in-progress: false
+jobs:
+  watch:
+    # Runs only once the repository is public (free Actions minutes) and the ntfy topics are set as secrets.
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Restore watch list
+        uses: actions/cache/restore@v4
+        with:
+          path: .state
+          key: watch-state-${{ github.run_id }}
+          restore-keys: watch-state-
+      - name: Check watched flights
+        run: node poller/watch.mjs
+        env:
+          NTFY_SERVER: ${{ secrets.NTFY_SERVER }}
+          NTFY_ALERT_TOPIC: ${{ secrets.NTFY_ALERT_TOPIC }}
+          NTFY_CMD_TOPIC: ${{ secrets.NTFY_CMD_TOPIC }}
+          AIRLABS_KEY: ${{ secrets.AIRLABS_KEY }}
+          WHATSAPP_PHONE: ${{ secrets.WHATSAPP_PHONE }}
+          CALLMEBOT_APIKEY: ${{ secrets.CALLMEBOT_APIKEY }}
+          APP_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
+      - name: Save watch list
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .state
+          key: watch-state-${{ github.run_id }}
