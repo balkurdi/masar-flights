@@ -51,7 +51,7 @@ Object.assign(T.ar, { tRoute: 'مواعيد خط', rAirline: 'شركة الطي�
   rToday: 'اليوم', rAgo: 'قبل {a} أيام', rAgo1: 'أمس', rIn: 'بعد {a} أيام', rIn1: 'بكرا', rNone: 'لا رحلات على هذا الخط في هذا اليوم.', rDayErr: 'تعذّر جلب هذا اليوم.', rOut: 'هذا اليوم خارج المدى الذي تغطيه الخدمة.',
   rAll: 'كل الشركات', rLocal: 'الأوقات بالتوقيت المحلي لكل مطار.', rLoading: 'جاري جلب الأيام السبعة…', rCount: 'جُلب {a} من 14',
   adbKeyErr: 'مفتاح AeroDataBox غير صالح، أو الاشتراك غير مفعّل على API.market.', adbLimit: 'انتهى رصيد AeroDataBox أو تجاوزت عدد الطلبات المسموح. جرّب بعد قليل أو راجع اشتراكك.', adbNet: 'تعذّر الاتصال بـ AeroDataBox من المتصفح.',
-  noWebgl: 'المتصفح ما شغّل الكرة الأرضية (WebGL). في كروم: الإعدادات ثم النظام، وفعّل «استخدام تسريع الرسومات»، ثم أعد تشغيل كروم. باقي التطبيق شغّال.', sAlertLang: 'لغة التنبيهات', setupDone: 'انحفظت أسماء قنوات التنبيهات على هذا الجهاز.', srcAedbx: 'المصدر: AeroDataBox مع بث ADS-B', notFoundAny: 'ما لقيت رحلة بهذا الرقم قريبة من اليوم.', airlineUseRoute: 'أو افتح «مواعيد خط» واكتب المدينتين لتشوف كل رحلات {a} على الخط.', adbSub: 'المفتاح شغّال، بس ما في اشتراك فعّال بـ AeroDataBox. افتح صفحة AeroDataBox على API.market واشترك بالخطة المجانية Basic.', rDemoNote: 'بيانات تجريبية للعرض فقط', cs: 'رمز مشترك', arrAt: 'وصول' });
+  noWebgl: 'المتصفح ما شغّل الكرة الأرضية (WebGL). في كروم: الإعدادات ثم النظام، وفعّل «استخدام تسريع الرسومات»، ثم أعد تشغيل كروم. باقي التطبيق شغّال.', notifOffApp: 'ما انسمح بالتنبيهات. افتح إعدادات التلفون ثم التطبيقات ثم «مسار» ثم الإشعارات، وفعّلها.', sAlertLang: 'لغة التنبيهات', setupDone: 'انحفظت أسماء قنوات التنبيهات على هذا الجهاز.', srcAedbx: 'المصدر: AeroDataBox مع بث ADS-B', notFoundAny: 'ما لقيت رحلة بهذا الرقم قريبة من اليوم.', airlineUseRoute: 'أو افتح «مواعيد خط» واكتب المدينتين لتشوف كل رحلات {a} على الخط.', adbSub: 'المفتاح شغّال، بس ما في اشتراك فعّال بـ AeroDataBox. افتح صفحة AeroDataBox على API.market واشترك بالخطة المجانية Basic.', rDemoNote: 'بيانات تجريبية للعرض فقط', cs: 'رمز مشترك', arrAt: 'وصول' });
 Object.assign(T.ar.st, { checkin: 'تسجيل الركاب', boarding: 'الصعود', gateclosed: 'أُغلقت البوابة', departed: 'أقلعت', delayed: 'متأخرة', approaching: 'تقترب' });
 Object.assign(T.en, { tRoute: 'Route times', rAirline: 'Airline (optional)', phRAl: 'e.g. Royal Jordanian', rFrom: 'From', rTo: 'To', phRFrom: 'Amman', phRTo: 'Rome', rShow: 'Show times',
   rHint: "Type the airline and the two cities to see the route's flights from three days ago to three days ahead, with actual times, delays and gates.", rDemo: 'Try an example',
@@ -60,7 +60,7 @@ Object.assign(T.en, { tRoute: 'Route times', rAirline: 'Airline (optional)', phR
   rToday: 'Today', rAgo: '{a} days ago', rAgo1: 'Yesterday', rIn: 'In {a} days', rIn1: 'Tomorrow', rNone: 'No flights on this route that day.', rDayErr: 'Could not load this day.', rOut: 'This day is outside what the service covers.',
   rAll: 'All airlines', rLocal: 'Times are local at each airport.', rLoading: 'Loading the seven days…', rCount: '{a} of 14 loaded',
   adbKeyErr: 'The AeroDataBox key is invalid, or the subscription is not active on API.market.', adbLimit: 'AeroDataBox units are used up or too many requests were made. Try again shortly or check your subscription.', adbNet: 'Could not reach AeroDataBox from the browser.',
-  noWebgl: 'The browser could not start the globe (WebGL). In Chrome: Settings, System, turn on “Use graphics acceleration”, then restart Chrome. The rest of the app works.', sAlertLang: 'Alerts language', setupDone: 'Alert topic names saved on this device.', srcAedbx: 'Source: AeroDataBox with live ADS-B', notFoundAny: 'No flight with this number near today.', airlineUseRoute: 'Or open “Route times” and type the two cities to see every {a} flight on the route.', adbSub: 'The key works, but there is no active AeroDataBox subscription. Open AeroDataBox on API.market and subscribe to the free Basic plan.', rDemoNote: 'Demo data for display only', cs: 'codeshare', arrAt: 'Arrives' });
+  noWebgl: 'The browser could not start the globe (WebGL). In Chrome: Settings, System, turn on “Use graphics acceleration”, then restart Chrome. The rest of the app works.', notifOffApp: 'Notifications are not allowed. Open phone Settings, Apps, Masar, Notifications, and turn them on.', sAlertLang: 'Alerts language', setupDone: 'Alert topic names saved on this device.', srcAedbx: 'Source: AeroDataBox with live ADS-B', notFoundAny: 'No flight with this number near today.', airlineUseRoute: 'Or open “Route times” and type the two cities to see every {a} flight on the route.', adbSub: 'The key works, but there is no active AeroDataBox subscription. Open AeroDataBox on API.market and subscribe to the free Basic plan.', rDemoNote: 'Demo data for display only', cs: 'codeshare', arrAt: 'Arrives' });
 Object.assign(T.en.st, { checkin: 'Check-in', boarding: 'Boarding', gateclosed: 'Gate closed', departed: 'Departed', delayed: 'Delayed', approaching: 'Approaching' });
 let lang = store.get('lang', 'ar');
 const t = k => T[lang][k] ?? T.ar[k] ?? k;
@@ -286,7 +286,8 @@ async function alertLocal(evs) {
     const msg = (S.alertLang || 'en') === 'ar' ? e.ar : e.en;
     toast(lang === 'ar' ? e.ar : e.en);
     try {
-      if ('Notification' in window && Notification.permission === 'granted') {
+      if (LN()) { await LN().schedule({ notifications: [{ id: Math.floor(Date.now() / 1000) % 2147483647, title: t('app'), body: msg }] }); }
+      else if ('Notification' in window && Notification.permission === 'granted') {
         const reg = await navigator.serviceWorker?.getRegistration();
         if (reg) reg.showNotification(t('app'), { body: msg, icon: 'icon-180.png', tag: e.kind });
         else new Notification(t('app'), { body: msg });
@@ -659,7 +660,14 @@ $('testPush').addEventListener('click', async () => {
   catch { $('sMsg').textContent = t('pushFail'); }
 });
 $('testWa').addEventListener('click', () => { readSettings(); if (!S.phone || !S.wakey) { $('sMsg').textContent = t('waNeed'); return; } sendWa(t('testMsg')); $('sMsg').textContent = t('waSent'); });
-$('notif').addEventListener('click', async () => { try { const p = await Notification.requestPermission(); $('sMsg').textContent = p === 'granted' ? t('notifOn') : t('notifOff'); } catch { $('sMsg').textContent = t('notifOff'); } });
+// In the Android app, notifications go through Android itself; in a browser, through the web.
+const LN = () => window.Capacitor?.isNativePlatform?.() ? window.Capacitor.Plugins?.LocalNotifications : null;
+$('notif').addEventListener('click', async () => {
+  try {
+    if (LN()) { const p = await LN().requestPermissions(); $('sMsg').textContent = p.display === 'granted' ? t('notifOn') : t('notifOffApp'); if (p.display === 'granted') LN().schedule({ notifications: [{ id: 1, title: t('app'), body: t('notifOn') }] }); return; }
+    const p = await Notification.requestPermission(); $('sMsg').textContent = p === 'granted' ? t('notifOn') : t('notifOff');
+  } catch { $('sMsg').textContent = LN() ? t('notifOffApp') : t('notifOff'); }
+});
 
 // ---------- start ----------
 if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude|claudeusercontent/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {});
