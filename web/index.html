@@ -121,6 +121,7 @@
 
         <h3 data-i="sBrowser">تنبيهات المتصفح</h3>
         <div class="row"><button type="button" id="notif" class="ghost" data-i="allowNotif">اسمح بالتنبيهات</button></div>
+        <div class="row" id="updRow" hidden><button type="button" id="updCheckBtn" class="ghost" data-i="updCheck">ابحث عن تحديث</button><span id="appVer" class="muted small"></span></div>
         <button class="primary wide" data-i="save">احفظ</button>
         <p id="sMsg" class="muted small" role="status"></p>
       </form>
@@ -128,6 +129,11 @@
   </section>
 </main>
 
+<div id="updBar" class="updbar" role="status" hidden>
+  <p data-i="updNew">في نسخة جديدة من «مسار».</p>
+  <div class="row"><button type="button" id="updNow" class="primary" data-i="updNow">حدّث الآن</button><button type="button" id="updLater" class="ghost" data-i="updLater">لاحقاً</button></div>
+  <p id="updMsg" class="muted small"></p>
+</div>
 <div id="toast" class="toast" role="status" hidden></div>
 <p class="foot muted small"><span data-i="credit">البيانات: adsb.lol و adsbdb و AeroDataBox. صور الأرض: NASA.</span></p>
 

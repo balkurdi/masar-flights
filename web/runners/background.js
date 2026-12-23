@@ -85,6 +85,7 @@ addEventListener('setState', (resolve, reject, args) => {
     const list = ((args && args.watches) || []).map(x => Object.assign({ since: Date.now() }, keep[x.id] || {}, x));
     kvSet('watches', list);
     kvSet('lang', (args && args.lang) || 'en');
+    if (args && args.build) kvSet('build', args.build);
     resolve();
   } catch (e) { reject(e); }
 });
@@ -100,6 +101,24 @@ addEventListener('checkFlights', async (resolve, reject, args) => {
     // Forget flights that landed over an hour ago, or that were watched more than 3 days ago.
     list = list.filter(w => !(w.doneAt && Date.now() - w.doneAt > 3600e3) && Date.now() - (w.since || Date.now()) < 3 * 24 * 3600e3);
     kvSet('watches', list);
+    try { await checkUpdate(); } catch (e) { console.log('update ' + e); }
     resolve();
   } catch (e) { console.log('checkFlights ' + e); resolve(); }
 });
+
+// About twice a day, see whether a newer Masar build is on GitHub and say so once per build.
+async function checkUpdate() {
+  const mine = Number(kvGet('build', 0)), last = Number(kvGet('updAt', 0));
+  if (!mine || Date.now() - last < 12 * 3600e3) return;
+  kvSet('updAt', Date.now());
+  const r = await fetch('https://api.github.com/repos/balkurdi/masar-flights/releases/tags/latest', { headers: { Accept: 'application/vnd.github+json' } });
+  if (!r.ok) return;
+  const rel = await r.json(), m = String(rel.name || '').match(/(\d+)\s*$/), nb = m ? Number(m[1]) : 0;
+  if (nb > mine && Number(kvGet('updTold', 0)) !== nb) {
+    kvSet('updTold', nb);
+    const ar = kvGet('lang', 'en') === 'ar';
+    CapacitorNotifications.schedule([{ id: 900000 + (nb % 1000), title: ar ? 'مسار' : 'Masar',
+      body: ar ? 'في نسخة جديدة من مسار. افتح التطبيق واكبس «حدّث الآن».' : 'A new version of Masar is ready. Open the app and tap "Update now".',
+      scheduleAt: new Date(Date.now() + 1000) }]);
+  }
+}

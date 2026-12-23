@@ -114,3 +114,8 @@ html[dir=rtl] .grid dd{text-align:right}
 .map-plane .plane svg{display:block}
 #globe .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9)}
 .settings select{width:100%;font-size:16px;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card)}
+
+.updbar{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:60;background:#14233b;border:1px solid #3d7bd9;border-radius:14px;padding:12px 14px;box-shadow:0 8px 30px #0008}
+.updbar p{margin:0 0 8px}
+.updbar .row{display:flex;gap:8px}
+.updbar[hidden]{display:none}

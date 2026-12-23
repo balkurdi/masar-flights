@@ -328,12 +328,13 @@ function ntfyPublish(topic, body, title) {
   return fetch(`${S.server}/${encodeURIComponent(topic)}${q}`, { method: 'POST', mode: 'no-cors', body });
 }
 async function sendCmd(obj) { await ntfyPublish(S.cmd, JSON.stringify(obj)); }
+let APP_BUILD = 0;
 // In the Android app, Android itself checks watched flights about every 15 minutes, even with the app closed.
 const BR = () => window.Capacitor?.isNativePlatform?.() ? window.Capacitor.Plugins?.BackgroundRunner : null;
 function syncRunner() {
   if (!BR()) return;
   const list = watches().map(w => ({ id: w.flight, cs: w.cs || parseFlight(w.flight)?.icao || w.flight }));
-  BR().dispatchEvent({ label: 'com.balkurdi.masar.check', event: 'setState', details: { watches: list, lang: S.alertLang || 'en' } }).catch(() => {});
+  BR().dispatchEvent({ label: 'com.balkurdi.masar.check', event: 'setState', details: { watches: list, lang: S.alertLang || 'en', build: APP_BUILD } }).catch(() => {});
 }
 async function toggleWatch(f) {
   if (!BR() && (!S.cmd || !S.alert)) { toast(t('needTopics')); return; }
@@ -725,3 +726,52 @@ else { $('aq').value = store.get('lastAirport', 'AMM'); restoreLast(); }
   if (to) { rSel.to = to; $('rTo').value = `${cityName(to, lang)} (${to.iata})`; }
   if (al) { rSel.al = al; $('rAl').value = lang === 'ar' ? al.ar || al.name : al.name; } }); }
 }
+
+// ---------- updates (Android app only) ----------
+// The app reads the newest build number from the GitHub release, and if it is newer, offers to download
+// and install it from inside the app. Android still shows its own "Install" screen, which only the person can press.
+Object.assign(T.ar, { updNew: 'في نسخة جديدة من «مسار».', updNow: 'حدّث الآن', updLater: 'لاحقاً', updGet: 'جاري تنزيل التحديث…',
+  updOpen: 'اكبس «تثبيت» بالشاشة اللي طلعت.', updFail: 'ما قدرت أنزّل التحديث هلأ. جرّب بعد شوي.', updNone: 'عندك آخر نسخة.',
+  updCheck: 'ابحث عن تحديث', updAllow: 'أول مرة بس: اسمح لـ«مسار» يثبّت تطبيقات، ثم ارجع واكبس «حدّث الآن» مرة ثانية.', updVer: 'النسخة' });
+Object.assign(T.en, { updNew: 'A new version of Masar is ready.', updNow: 'Update now', updLater: 'Later', updGet: 'Downloading the update…',
+  updOpen: 'Tap "Install" on the screen that opened.', updFail: "Couldn't download the update right now. Try again shortly.", updNone: 'You have the latest version.',
+  updCheck: 'Check for update', updAllow: 'First time only: allow Masar to install apps, then come back and tap "Update now" again.', updVer: 'Version' });
+const NATIVE = () => !!window.Capacitor?.isNativePlatform?.();
+const CP = n => window.Capacitor?.Plugins?.[n];
+const REL_API = 'https://api.github.com/repos/balkurdi/masar-flights/releases/tags/latest';
+const APK_URL = 'https://github.com/balkurdi/masar-flights/releases/download/latest/masar.apk';
+let newBuild = 0;
+async function checkUpdate(manual) {
+  if (!NATIVE()) return;
+  try {
+    if (!APP_BUILD) APP_BUILD = Number((await CP('App').getInfo()).build) || 0;
+    $('appVer').textContent = `${t('updVer')} ${APP_BUILD}`;
+    const r = await fetch(REL_API, { headers: { Accept: 'application/vnd.github+json' }, cache: 'no-store' });
+    if (!r.ok) throw new Error(r.status);
+    const rel = await r.json(), m = String(rel.name || '').match(/(\d+)\s*$/);
+    newBuild = m ? Number(m[1]) : 0;
+    const has = (rel.assets || []).some(a => a.name === 'masar.apk');
+    if (has && newBuild > APP_BUILD) { if (manual || store.get('updLater') !== newBuild) $('updBar').hidden = false; }
+    else if (manual) toast(t('updNone'));
+  } catch { if (manual) toast(t('updFail')); }
+}
+async function installUpdate() {
+  const btn = $('updNow'); btn.disabled = true; $('updMsg').textContent = t('updGet');
+  try {
+    const FS = CP('Filesystem'), FO = CP('FileOpener');
+    const res = await FS.downloadFile({ url: APK_URL, path: 'masar-update.apk', directory: 'CACHE', recursive: true });
+    const uri = res.path || (await FS.getUri({ path: 'masar-update.apk', directory: 'CACHE' })).uri;
+    try { await FO.openFile({ path: uri, mimeType: 'application/vnd.android.package-archive' }); $('updMsg').textContent = t('updOpen'); }
+    catch { $('updMsg').textContent = t('updAllow'); }
+  } catch { $('updMsg').textContent = t('updFail'); }
+  btn.disabled = false;
+}
+$('updNow').addEventListener('click', installUpdate);
+$('updLater').addEventListener('click', () => { store.set('updLater', newBuild); $('updBar').hidden = true; });
+$('updCheckBtn').addEventListener('click', () => checkUpdate(true));
+if (NATIVE()) {
+  $('updRow').hidden = false;
+  setTimeout(() => checkUpdate(false), 2500);
+  CP('App')?.addListener?.('resume', () => checkUpdate(false));
+}
+applyLang();
