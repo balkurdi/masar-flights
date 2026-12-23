@@ -49,11 +49,16 @@ jobs:
       - name: Restore signing key
         uses: actions/cache/restore@v4
         with:
-          path: ~/.android/debug.keystore
-          key: masar-debug-keystore-v1
+          path: /home/runner/.android/debug.keystore
+          key: masar-debug-keystore-v2
       - name: Build APK
         working-directory: android-shell/android
+        env:
+          ANDROID_USER_HOME: /home/runner/.android
         run: |
+          # Make the debug key once; later builds reuse it from the cache.
+          mkdir -p /home/runner/.android
+          [ -f /home/runner/.android/debug.keystore ] || keytool -genkeypair -keystore /home/runner/.android/debug.keystore -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
           chmod +x gradlew
           ./gradlew --no-daemon assembleDebug
           cp app/build/outputs/apk/debug/app-debug.apk ../../masar.apk
@@ -61,8 +66,8 @@ jobs:
         uses: actions/cache/save@v4
         continue-on-error: true
         with:
-          path: ~/.android/debug.keystore
-          key: masar-debug-keystore-v1
+          path: /home/runner/.android/debug.keystore
+          key: masar-debug-keystore-v2
       - name: Publish the APK as a download
         env:
           GH_TOKEN: ${{ github.token }}
