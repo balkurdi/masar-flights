@@ -208,6 +208,15 @@ async function track(input, { quiet = false } = {}) {
   if (!quiet) $('fOut').innerHTML = `<p class="empty">${esc(t('loading'))}</p>`;
   try {
     const r = await getFlight(f, { key: S.key, adb: S.adb, ap: AP });
+    if (!r && quiet && cur && !cur.demo && [f.iata, f.icao].includes(cur.iata || cur.icao)) {
+      // The plane stopped broadcasting. Close to its destination that means it landed: keep the flight on screen and say so.
+      if (cur.status === 'en-route' && ((cur.progress || 0) > 0.85 || (cur.eta && Date.now() > cur.eta - 20 * 60e3))) {
+        const before = structuredClone(cur);
+        cur.status = 'landed'; if (cur.arr) cur.arr.act ??= Date.now(); cur.updated = Date.now(); finish(cur);
+        alertLocal(detectEvents(before, cur)); renderFlight(cur); drawFlight(cur, false); saveLast();
+      }
+      schedule(); return;
+    }
     if (!r) { $('fOut').innerHTML = PREVIEW ? `<p class="empty">${esc(t('preview'))}</p>` : `<p class="empty">${esc(S.adb ? t('notFoundAny') : t('notFound'))}<br>${S.adb || S.key ? '' : esc(t('needKey'))}</p>`; return; }
     if (r.aircraft?.hex && !r.aircraft.photo) aircraftByHex(r.aircraft.hex).then(a => { if (a && cur && cur.aircraft?.hex === r.aircraft.hex) { Object.assign(cur.aircraft, a, { reg: cur.aircraft.reg || a.reg }); renderFlight(cur); } }).catch(() => {});
     r.trail = cur && (cur.iata || cur.icao) === (r.iata || r.icao) ? (cur.trail || []) : [];
@@ -215,13 +224,25 @@ async function track(input, { quiet = false } = {}) {
     const same = cur && (cur.iata || cur.icao) === (r.iata || r.icao);
     if (same) alertLocal(detectEvents(prevSnap, r));
     prevSnap = r; cur = r; lastFull = Date.now();
-    renderFlight(r); drawFlight(r, !same);
+    renderFlight(r); drawFlight(r, !same); saveLast();
     addRecent(r.iata || r.icao);
     history.replaceState(null, '', '?f=' + encodeURIComponent(r.iata || r.icao));
     schedule();
   } catch (e) {
+    if (quiet && cur && !cur.demo) { schedule(); return; } // a failed refresh keeps what is on screen and tries again
     $('fOut').innerHTML = `<p class="empty">${esc(errText(e))}</p>`;
   }
+}
+// The last flight opened stays on the device, so it is still there (landed, with its times) when the app is opened again.
+function saveLast() { if (cur && !cur.demo) { try { const { trail, ...rest } = cur; store.set('lastFlight', { at: Date.now(), f: rest }); } catch {} } }
+async function restoreLast() {
+  const l = store.get('lastFlight', null);
+  if (!l || Date.now() - l.at > 24 * 3600e3) return;
+  await apReady;
+  cur = prevSnap = { ...l.f, trail: [] };
+  $('q').value = cur.iata || cur.icao || '';
+  renderFlight(cur); drawFlight(cur, true);
+  if (!['landed', 'cancelled'].includes(cur.status)) track(cur.iata || cur.icao, { quiet: true });
 }
 function errText(e) { return e.code === 'sub' ? t('adbSub') : e.code === 'key' ? (S.adb ? t('adbKeyErr') : t('keyErr')) : e.code === 'limit' ? t('adbLimit') : /key|401|403|limit/i.test(e.message) ? t('keyErr') : PREVIEW ? t('preview') : t('netErr'); }
 function schedule() {
@@ -684,11 +705,11 @@ async function useFlatMap() {
   } catch { $('globeMsg').textContent = t('noWebgl'); }
 }
 const qs = new URLSearchParams(location.search);
-if (qs.get('f')) { $('q').value = qs.get('f'); track(qs.get('f')); }
+if (qs.get('f')) { const l = store.get('lastFlight', null), id = qs.get('f').toUpperCase(); if (l && [l.f.iata, l.f.icao].includes(id) && Date.now() - l.at < 24 * 3600e3) restoreLast(); else { $('q').value = qs.get('f'); track(qs.get('f')); } }
 else if (qs.has('demo')) demo();
 else if (qs.get('a')) { showTab('airport'); $('aq').value = qs.get('a'); boardSearch(qs.get('a')); }
 else if (qs.has('route')) { showTab('route'); routeDemo(); }
-else $('aq').value = store.get('lastAirport', 'AMM');
+else { $('aq').value = store.get('lastAirport', 'AMM'); restoreLast(); }
 { const lr = store.get('lastRouteQ', null); apReady.then(() => { if ($('rFrom').value) return;
   const f = AP.find(lr?.from || 'AMM'), to = lr?.to && AP.find(lr.to), al = lr?.al && AL.get(lr.al);
   if (f) { rSel.from = f; $('rFrom').value = `${cityName(f, lang)} (${f.iata})`; }
