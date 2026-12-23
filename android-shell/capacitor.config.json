@@ -1,0 +1,9 @@
+{
+  "appId": "com.balkurdi.masar",
+  "appName": "مسار",
+  "webDir": "www",
+  "android": { "allowMixedContent": false },
+  "plugins": {
+    "CapacitorHttp": { "enabled": true }
+  }
+}

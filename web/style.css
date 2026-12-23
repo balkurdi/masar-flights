@@ -113,3 +113,4 @@ html[dir=rtl] .grid dd{text-align:right}
 .map-plane{background:none;border:0}
 .map-plane .plane svg{display:block}
 #globe .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9)}
+.settings select{width:100%;font-size:16px;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card)}

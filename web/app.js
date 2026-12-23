@@ -51,7 +51,7 @@ Object.assign(T.ar, { tRoute: 'مواعيد خط', rAirline: 'شركة الطي�
   rToday: 'اليوم', rAgo: 'قبل {a} أيام', rAgo1: 'أمس', rIn: 'بعد {a} أيام', rIn1: 'بكرا', rNone: 'لا رحلات على هذا الخط في هذا اليوم.', rDayErr: 'تعذّر جلب هذا اليوم.', rOut: 'هذا اليوم خارج المدى الذي تغطيه الخدمة.',
   rAll: 'كل الشركات', rLocal: 'الأوقات بالتوقيت المحلي لكل مطار.', rLoading: 'جاري جلب الأيام السبعة…', rCount: 'جُلب {a} من 14',
   adbKeyErr: 'مفتاح AeroDataBox غير صالح، أو الاشتراك غير مفعّل على API.market.', adbLimit: 'انتهى رصيد AeroDataBox أو تجاوزت عدد الطلبات المسموح. جرّب بعد قليل أو راجع اشتراكك.', adbNet: 'تعذّر الاتصال بـ AeroDataBox من المتصفح.',
-  noWebgl: 'المتصفح ما شغّل الكرة الأرضية (WebGL). في كروم: الإعدادات ثم النظام، وفعّل «استخدام تسريع الرسومات»، ثم أعد تشغيل كروم. باقي التطبيق شغّال.', setupDone: 'انحفظت أسماء قنوات التنبيهات على هذا الجهاز.', srcAedbx: 'المصدر: AeroDataBox مع بث ADS-B', notFoundAny: 'ما لقيت رحلة بهذا الرقم قريبة من اليوم.', airlineUseRoute: 'أو افتح «مواعيد خط» واكتب المدينتين لتشوف كل رحلات {a} على الخط.', adbSub: 'المفتاح شغّال، بس ما في اشتراك فعّال بـ AeroDataBox. افتح صفحة AeroDataBox على API.market واشترك بالخطة المجانية Basic.', rDemoNote: 'بيانات تجريبية للعرض فقط', cs: 'رمز مشترك', arrAt: 'وصول' });
+  noWebgl: 'المتصفح ما شغّل الكرة الأرضية (WebGL). في كروم: الإعدادات ثم النظام، وفعّل «استخدام تسريع الرسومات»، ثم أعد تشغيل كروم. باقي التطبيق شغّال.', sAlertLang: 'لغة التنبيهات', setupDone: 'انحفظت أسماء قنوات التنبيهات على هذا الجهاز.', srcAedbx: 'المصدر: AeroDataBox مع بث ADS-B', notFoundAny: 'ما لقيت رحلة بهذا الرقم قريبة من اليوم.', airlineUseRoute: 'أو افتح «مواعيد خط» واكتب المدينتين لتشوف كل رحلات {a} على الخط.', adbSub: 'المفتاح شغّال، بس ما في اشتراك فعّال بـ AeroDataBox. افتح صفحة AeroDataBox على API.market واشترك بالخطة المجانية Basic.', rDemoNote: 'بيانات تجريبية للعرض فقط', cs: 'رمز مشترك', arrAt: 'وصول' });
 Object.assign(T.ar.st, { checkin: 'تسجيل الركاب', boarding: 'الصعود', gateclosed: 'أُغلقت البوابة', departed: 'أقلعت', delayed: 'متأخرة', approaching: 'تقترب' });
 Object.assign(T.en, { tRoute: 'Route times', rAirline: 'Airline (optional)', phRAl: 'e.g. Royal Jordanian', rFrom: 'From', rTo: 'To', phRFrom: 'Amman', phRTo: 'Rome', rShow: 'Show times',
   rHint: "Type the airline and the two cities to see the route's flights from three days ago to three days ahead, with actual times, delays and gates.", rDemo: 'Try an example',
@@ -60,7 +60,7 @@ Object.assign(T.en, { tRoute: 'Route times', rAirline: 'Airline (optional)', phR
   rToday: 'Today', rAgo: '{a} days ago', rAgo1: 'Yesterday', rIn: 'In {a} days', rIn1: 'Tomorrow', rNone: 'No flights on this route that day.', rDayErr: 'Could not load this day.', rOut: 'This day is outside what the service covers.',
   rAll: 'All airlines', rLocal: 'Times are local at each airport.', rLoading: 'Loading the seven days…', rCount: '{a} of 14 loaded',
   adbKeyErr: 'The AeroDataBox key is invalid, or the subscription is not active on API.market.', adbLimit: 'AeroDataBox units are used up or too many requests were made. Try again shortly or check your subscription.', adbNet: 'Could not reach AeroDataBox from the browser.',
-  noWebgl: 'The browser could not start the globe (WebGL). In Chrome: Settings, System, turn on “Use graphics acceleration”, then restart Chrome. The rest of the app works.', setupDone: 'Alert topic names saved on this device.', srcAedbx: 'Source: AeroDataBox with live ADS-B', notFoundAny: 'No flight with this number near today.', airlineUseRoute: 'Or open “Route times” and type the two cities to see every {a} flight on the route.', adbSub: 'The key works, but there is no active AeroDataBox subscription. Open AeroDataBox on API.market and subscribe to the free Basic plan.', rDemoNote: 'Demo data for display only', cs: 'codeshare', arrAt: 'Arrives' });
+  noWebgl: 'The browser could not start the globe (WebGL). In Chrome: Settings, System, turn on “Use graphics acceleration”, then restart Chrome. The rest of the app works.', sAlertLang: 'Alerts language', setupDone: 'Alert topic names saved on this device.', srcAedbx: 'Source: AeroDataBox with live ADS-B', notFoundAny: 'No flight with this number near today.', airlineUseRoute: 'Or open “Route times” and type the two cities to see every {a} flight on the route.', adbSub: 'The key works, but there is no active AeroDataBox subscription. Open AeroDataBox on API.market and subscribe to the free Basic plan.', rDemoNote: 'Demo data for display only', cs: 'codeshare', arrAt: 'Arrives' });
 Object.assign(T.en.st, { checkin: 'Check-in', boarding: 'Boarding', gateclosed: 'Gate closed', departed: 'Departed', delayed: 'Delayed', approaching: 'Approaching' });
 let lang = store.get('lang', 'ar');
 const t = k => T[lang][k] ?? T.ar[k] ?? k;
@@ -76,8 +76,8 @@ function applyLang() {
 }
 
 // ---------- settings ----------
-let S = { adb: '', ...store.get('settings', { key: '', alert: '', cmd: '', server: 'https://ntfy.sh', phone: '', wakey: '' }) };
-const fields = { adb: 's-adb', key: 's-key', alert: 's-alert', cmd: 's-cmd', server: 's-server', phone: 's-phone', wakey: 's-wakey' };
+let S = { adb: '', alertLang: 'en', ...store.get('settings', { key: '', alert: '', cmd: '', server: 'https://ntfy.sh', phone: '', wakey: '' }) };
+const fields = { alertLang: 's-alertLang', adb: 's-adb', key: 's-key', alert: 's-alert', cmd: 's-cmd', server: 's-server', phone: 's-phone', wakey: 's-wakey' };
 function loadSettings() { for (const [k, id] of Object.entries(fields)) $(id).value = S[k] || (k === 'server' ? 'https://ntfy.sh' : ''); }
 function readSettings() { for (const [k, id] of Object.entries(fields)) S[k] = $(id).value.trim(); S.server = (S.server || 'https://ntfy.sh').replace(/\/+$/, ''); store.set('settings', S); }
 const rnd = p => p + '-' + Array.from(crypto.getRandomValues(new Uint8Array(12)), b => 'abcdefghijkmnpqrstuvwxyz23456789'[b % 32]).join('');
@@ -283,8 +283,8 @@ function stopDemo() { clearTimeout(demoTimer); demoTimer = null; }
 async function alertLocal(evs) {
   for (const e of evs) {
     if (e.kind === 'watch') continue;
-    const msg = lang === 'ar' ? e.ar : e.en;
-    toast(msg);
+    const msg = (S.alertLang || 'en') === 'ar' ? e.ar : e.en;
+    toast(lang === 'ar' ? e.ar : e.en);
     try {
       if ('Notification' in window && Notification.permission === 'granted') {
         const reg = await navigator.serviceWorker?.getRegistration();
@@ -310,7 +310,7 @@ async function toggleWatch(f) {
   if (!S.cmd || !S.alert) { toast(t('needTopics')); return; }
   const id = f.iata || f.icao, list = watches(), on = list.some(w => w.flight === id);
   try {
-    await sendCmd({ cmd: on ? 'unwatch' : 'watch', flight: id, lang, at: Date.now() });
+    await sendCmd({ cmd: on ? 'unwatch' : 'watch', flight: id, lang: S.alertLang || 'en', at: Date.now() });
     store.set('watches', on ? list.filter(w => w.flight !== id) : [...list, { flight: id, route: `${f.dep?.iata || ''}-${f.arr?.iata || ''}`, at: Date.now() }]);
     toast(on ? t('unwatchSent') : t('watchSent'));
     renderFlight(f); renderWatches();
@@ -324,7 +324,7 @@ function renderWatches() {
 $('wOut').addEventListener('click', async e => {
   const o = e.target.closest('[data-open]'), s = e.target.closest('[data-stop]');
   if (o) { showTab('flight'); $('q').value = o.dataset.open; track(o.dataset.open); }
-  if (s) { try { if (S.cmd) await sendCmd({ cmd: 'unwatch', flight: s.dataset.stop, at: Date.now() }); } catch {} store.set('watches', watches().filter(w => w.flight !== s.dataset.stop)); renderWatches(); toast(t('unwatchSent')); }
+  if (s) { try { if (S.cmd) await sendCmd({ cmd: 'unwatch', flight: s.dataset.stop, lang: S.alertLang || 'en', at: Date.now() }); } catch {} store.set('watches', watches().filter(w => w.flight !== s.dataset.stop)); renderWatches(); toast(t('unwatchSent')); }
 });
 
 // ---------- airport board ----------
@@ -655,7 +655,7 @@ $('gen').addEventListener('click', () => { $('s-alert').value = rnd('masar-alert
 $('testPush').addEventListener('click', async () => {
   readSettings();
   if (!S.alert) { $('sMsg').textContent = t('needTopics'); return; }
-  try { await ntfyPublish(S.alert, t('testMsg'), t('app')); $('sMsg').textContent = t('pushSent'); }
+  try { const L2 = S.alertLang || 'en'; await ntfyPublish(S.alert, T[L2].testMsg, T[L2].app); $('sMsg').textContent = t('pushSent'); }
   catch { $('sMsg').textContent = t('pushFail'); }
 });
 $('testWa').addEventListener('click', () => { readSettings(); if (!S.phone || !S.wakey) { $('sMsg').textContent = t('waNeed'); return; } sendWa(t('testMsg')); $('sMsg').textContent = t('waSent'); });
