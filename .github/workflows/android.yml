@@ -31,6 +31,10 @@ jobs:
           npx cap sync android
           # Android 13+ asks the person before an app may show notifications.
           M=android/app/src/main/AndroidManifest.xml
+          # The background runner's JavaScript engine ships as a local library that the app must include.
+          mkdir -p android/app/libs
+          find node_modules/@capacitor/background-runner -name 'android-js-engine-release.aar' -exec cp {} android/app/libs/ \;
+          ls android/app/libs
           # A higher version number each build, so Android installs it as an update.
           sed -i -E 's/versionCode [0-9]+/versionCode ${{ github.run_number }}/' android/app/build.gradle
           grep -q POST_NOTIFICATIONS $M || sed -i 's#</manifest>#    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n</manifest>#' $M
