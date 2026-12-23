@@ -2,8 +2,20 @@
   "appId": "com.balkurdi.masar",
   "appName": "مسار",
   "webDir": "www",
-  "android": { "allowMixedContent": false },
+  "android": {
+    "allowMixedContent": false
+  },
   "plugins": {
-    "CapacitorHttp": { "enabled": true }
+    "CapacitorHttp": {
+      "enabled": true
+    },
+    "BackgroundRunner": {
+      "label": "com.balkurdi.masar.check",
+      "src": "runners/background.js",
+      "event": "checkFlights",
+      "repeat": true,
+      "interval": 15,
+      "autoStart": true
+    }
   }
 }
